@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I'm sorry, bubu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8F3;
+    --blush:#FFE3EA;
+    --rose:#FF8FA3;
+    --deep:#B8455D;
+    --ink:#4B3A40;
+    --ink-soft:#806B72;
+    --hand:'Caveat', 'Bradley Hand', 'Segoe Script', cursive;
+    --body:'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:var(--body);
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 12% -10%, #FFE9EF 0%, transparent 60%),
+      radial-gradient(900px 600px at 95% 8%, #FFF0DC 0%, transparent 55%),
+      radial-gradient(1000px 800px at 50% 110%, #FFE4EC 0%, transparent 60%),
+      var(--cream);
+    min-height:100vh;
+    overflow-x:hidden;
+    line-height:1.65;
+  }
+
+  /* ---------- ambient floaters ---------- */
+  .floaters{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;}
+  .floater{
+    position:absolute; bottom:-8vh;
+    font-size:22px; opacity:0;
+    animation: rise linear forwards;
+    filter: blur(.2px);
+  }
+  @keyframes rise{
+    0%{ transform:translateY(0) rotate(0deg) scale(.6); opacity:0; }
+    12%{ opacity:.75; }
+    100%{ transform:translateY(-115vh) rotate(var(--spin)) scale(1.1); opacity:0; }
+  }
+
+  /* ---------- envelope ---------- */
+  #envelope-stage{
+    position:relative; z-index:2;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:26px; padding:32px 20px;
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  #envelope-stage.gone{ opacity:0; transform:scale(.92) translateY(-18px); pointer-events:none; }
+  .tap-hint{
+    font-family:var(--hand); font-size:1.5rem; color:var(--deep);
+    opacity:.85; animation: pulse 2.2s ease-in-out infinite; text-align:center;
+  }
+  @keyframes pulse{ 0%,100%{ opacity:.45; transform:translateY(0);} 50%{ opacity:.95; transform:translateY(-4px);} }
+
+  .envelope{
+    position:relative; width:min(340px, 78vw); aspect-ratio: 3/2;
+    cursor:pointer; border:0; padding:0; background:none;
+    animation: bob 4.2s ease-in-out infinite;
+  }
+  @keyframes bob{ 0%,100%{ transform:translateY(0) rotate(-1deg);} 50%{ transform:translateY(-12px) rotate(1deg);} }
+  .env-body{
+    position:absolute; inset:0; border-radius:18px;
+    background: linear-gradient(160deg, #FFD3DE 0%, var(--rose) 100%);
+    box-shadow: 0 24px 50px -18px rgba(184,69,93,.55), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .env-flap{
+    position:absolute; left:0; right:0; top:0; height:62%;
+    background: linear-gradient(170deg, #FFC0CF, #FF9BAF);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    border-radius:18px 18px 0 0;
+    box-shadow: 0 6px 18px -8px rgba(140,40,60,.4);
+  }
+  .env-seal{
+    position:absolute; left:50%; top:48%; transform:translate(-50%,-50%);
+    width:66px; height:66px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #FFF, #FFE6EC 45%, #FFC7D4);
+    display:grid; place-items:center;
+    font-family:var(--hand); font-size:1.9rem; color:var(--deep);
+    box-shadow: 0 8px 18px -8px rgba(140,40,60,.6), inset 0 0 0 3px rgba(255,255,255,.7);
+    z-index:3;
+  }
+  .env-to{
+    position:absolute; left:0; right:0; bottom:14px; text-align:center;
+    font-family:var(--hand); font-size:1.45rem; color:#fff;
+    text-shadow: 0 1px 8px rgba(150,40,60,.35); z-index:3; letter-spacing:.5px;
+  }
+  .envelope:active{ animation:none; transform:scale(.97); }
+
+  /* ---------- page ---------- */
+  #page{
+    position:relative; z-index:2;
+    max-width:760px; margin:0 auto; padding:56px 20px 90px;
+    opacity:0; transform:translateY(24px);
+    transition: opacity .9s ease, transform .9s ease;
+  }
+  #page.show{ opacity:1; transform:translateY(0); }
+
+  .paper{
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFFCFA 100%);
+    border-radius:28px;
+    padding: clamp(26px, 5vw, 52px);
+    box-shadow:
+      0 30px 60px -30px rgba(184,69,93,.35),
+      0 2px 0 rgba(255,255,255,.9) inset,
+      0 0 0 1px rgba(255,143,163,.16);
+    position:relative;
+  }
+  .paper::before{
+    content:""; position:absolute; inset:10px; border-radius:20px;
+    border:1px dashed rgba(255,143,163,.35); pointer-events:none;
+  }
+
+  .eyebrow{
+    font-family:var(--body); font-weight:600; letter-spacing:.22em;
+    text-transform:uppercase; font-size:.7rem; color:var(--rose);
+    margin:0 0 14px;
+  }
+  h1{
+    font-family:var(--hand); font-weight:700;
+    font-size: clamp(2.6rem, 8vw, 4rem);
+    line-height:1.05; margin:0 0 8px; color:var(--deep);
+  }
+  .sub{ font-family:var(--hand); font-size:1.5rem; color:var(--ink-soft); margin:0 0 30px; }
+
+  .letter p{
+    font-family:var(--hand); font-size:clamp(1.35rem, 3.4vw, 1.6rem);
+    line-height:1.55; margin:0 0 20px; color:var(--ink);
+  }
+  .letter p.reveal-line{ opacity:0; transform:translateY(10px); }
+  .letter p.reveal-line.in{ opacity:1; transform:none; transition: opacity .8s ease, transform .8s ease; }
+  .sign{ text-align:right; font-family:var(--hand); font-size:1.6rem; color:var(--deep); margin-top:26px; }
+
+  /* ---------- question block ---------- */
+  .ask{
+    margin-top:44px; text-align:center;
+    padding-top:36px; border-top:1px dashed rgba(255,143,163,.4);
+  }
+  .ask h2{
+    font-family:var(--hand); font-weight:700; font-size:clamp(1.9rem,5.5vw,2.6rem);
+    margin:0 0 6px; color:var(--deep);
+  }
+  .ask .q-sub{ font-family:var(--hand); font-size:1.25rem; color:var(--ink-soft); margin:0 0 26px; min-height:1.6em; }
+  .btn-row{ display:flex; gap:18px; justify-content:center; align-items:center; flex-wrap:wrap; min-height:78px; }
+  .btn{
+    font-family:var(--body); font-weight:600; font-size:1rem;
+    border:0; border-radius:999px; padding:15px 30px; cursor:pointer;
+    transition: transform .28s cubic-bezier(.34,1.56,.64,1), background .3s, box-shadow .3s;
+    will-change:transform;
+  }
+  .btn-yes{
+    background: linear-gradient(160deg, #FFB3C3, var(--rose)); color:#fff;
+    box-shadow: 0 12px 26px -12px rgba(184,69,93,.8);
+  }
+  .btn-yes:hover{ box-shadow: 0 16px 30px -12px rgba(184,69,93,.9); }
+  .btn-no{
+    background:#fff; color:var(--deep);
+    box-shadow: 0 0 0 1.5px rgba(255,143,163,.55), 0 10px 22px -14px rgba(184,69,93,.5);
+  }
+
+  /* ---------- nepal ---------- */
+  .nepal{
+    margin-top:54px; padding-top:38px;
+    border-top:1px dashed rgba(255,143,163,.4);
+  }
+  .nepal .trip-tag{
+    display:inline-block; font-family:var(--body); font-weight:600; font-size:.68rem;
+    letter-spacing:.2em; text-transform:uppercase; color:#fff;
+    background:var(--rose); padding:6px 14px; border-radius:999px; margin-bottom:14px;
+  }
+  .nepal h2{
+    font-family:var(--hand); font-weight:700; font-size:clamp(2rem,5.8vw,2.8rem);
+    margin:0 0 14px; color:var(--deep); line-height:1.1;
+  }
+  .nepal p{
+    font-family:var(--hand); font-size:clamp(1.3rem,3.4vw,1.55rem);
+    line-height:1.5; margin:0 0 18px; color:var(--ink);
+  }
+  .ticket{
+    position:relative; margin:26px 0 30px; border-radius:18px;
+    background: linear-gradient(155deg, #FFFFFF, #FFF3F7);
+    box-shadow: 0 0 0 1.5px rgba(255,143,163,.45), 0 18px 40px -24px rgba(184,69,93,.5);
+    padding:22px 26px; display:grid; grid-template-columns:1fr auto; gap:18px; align-items:center;
+  }
+  .ticket::before, .ticket::after{
+    content:""; position:absolute; top:50%; width:20px; height:20px; border-radius:50%;
+    background: var(--cream); transform:translateY(-50%);
+    box-shadow: inset 0 0 0 1.5px rgba(255,143,163,.45);
+  }
+  .ticket::before{ left:-11px; }
+  .ticket::after{ right:-11px; }
+  .ticket .legs{ display:flex; flex-direction:column; gap:10px; }
+  .ticket .leg{ display:flex; align-items:baseline; gap:10px; }
+  .ticket .k{ font-size:.64rem; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-soft); width:52px; flex:none; }
+  .ticket .v{ font-family:var(--hand); font-size:1.45rem; color:var(--deep); line-height:1.1; }
+  .ticket .date{
+    text-align:right; border-left:1px dashed rgba(255,143,163,.55); padding-left:18px;
+  }
+  .ticket .date .d1{ font-family:var(--body); font-weight:600; font-size:.64rem; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-soft); }
+  .ticket .date .d2{ font-family:var(--hand); font-size:1.9rem; color:var(--deep); line-height:1.1; }
+
+  .nepal-cta{ text-align:center; }
+  .nepal-cta .btn-row{ min-height:auto; }
+  .btn-go{
+    background: linear-gradient(160deg, #FFB3C3, var(--rose)); color:#fff;
+    box-shadow: 0 12px 26px -12px rgba(184,69,93,.8);
+  }
+  .btn-cancel{
+    background:#fff; color:var(--deep);
+    box-shadow: 0 0 0 1.5px rgba(255,143,163,.55), 0 10px 22px -14px rgba(184,69,93,.5);
+  }
+  .nepal-reply{
+    display:none; margin-top:28px; text-align:left;
+    background: linear-gradient(160deg, #FFF6F9, #FFFFFF);
+    border-radius:18px; padding:22px 24px;
+    box-shadow: inset 0 0 0 1.5px rgba(255,143,163,.35);
+    animation: pop .8s cubic-bezier(.34,1.56,.64,1);
+  }
+  .nepal-reply.show{ display:block; }
+  .nepal-reply h4{
+    font-family:var(--hand); font-size:1.7rem; font-weight:700; color:var(--deep);
+    margin:0 0 10px;
+  }
+  .nepal-reply p{
+    font-family:var(--hand); font-size:1.32rem; line-height:1.45;
+    margin:0 0 12px; color:var(--ink);
+  }
+  .nepal-reply p:last-child{ margin-bottom:0; }
+  .nepal-reply ul{ margin:0 0 4px; padding-left:22px; }
+  .nepal-reply li{
+    font-family:var(--hand); font-size:1.32rem; line-height:1.45;
+    margin-bottom:8px; color:var(--ink);
+  }
+
+  /* ---------- reasons ---------- */
+  .reasons{ margin-top:52px; padding-top:38px; border-top:1px dashed rgba(255,143,163,.4); }
+  .reasons h3{
+    font-family:var(--hand); font-size:clamp(1.7rem,4.6vw,2.2rem); font-weight:700;
+    text-align:center; margin:0 0 6px; color:var(--deep);
+  }
+  .reasons .hint{ text-align:center; font-family:var(--hand); font-size:1.2rem; color:var(--ink-soft); margin:0 0 24px; }
+  .cards{ display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:16px; }
+  .card{
+    position:relative; min-height:170px; border-radius:20px; cursor:pointer;
+    perspective:900px; background:none; border:0; padding:0; text-align:left;
+  }
+  .card-inner{
+    position:absolute; inset:0; border-radius:20px;
+    transition: transform .6s cubic-bezier(.4,.2,.2,1);
+    transform-style:preserve-3d;
+  }
+  .card.flipped .card-inner{ transform:rotateY(180deg); }
+  .face{
+    position:absolute; inset:0; border-radius:20px; padding:20px;
+    display:flex; flex-direction:column; justify-content:center; gap:8px;
+    backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  }
+  .face-front{
+    background: linear-gradient(160deg, #FFF1F5, #FFE1E9);
+    box-shadow: inset 0 0 0 1.5px rgba(255,143,163,.4);
+    align-items:center; text-align:center;
+  }
+  .face-front .num{ font-family:var(--hand); font-size:1.05rem; color:var(--rose); letter-spacing:.1em; }
+  .face-front .title{ font-family:var(--hand); font-size:1.5rem; font-weight:700; color:var(--deep); line-height:1.15; }
+  .face-front .tap{ font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); opacity:.7; }
+  .face-back{
+    transform:rotateY(180deg);
+    background: linear-gradient(160deg, #FFFFFF, #FFF4F7);
+    box-shadow: inset 0 0 0 1.5px rgba(255,143,163,.45);
+    font-family:var(--hand); font-size:1.24rem; line-height:1.4; color:var(--ink);
+  }
+
+  /* ---------- final ---------- */
+  .final{
+    margin-top:54px; text-align:center; display:none;
+    animation: pop .9s cubic-bezier(.34,1.56,.64,1);
+  }
+  .final.show{ display:block; }
+  @keyframes pop{ from{ opacity:0; transform:scale(.9) translateY(14px);} to{ opacity:1; transform:none;} }
+  .final h2{ font-family:var(--hand); font-weight:700; font-size:clamp(2rem,6vw,2.9rem); color:var(--deep); margin:0 0 12px; }
+  .final p{ font-family:var(--hand); font-size:clamp(1.3rem,3.4vw,1.55rem); color:var(--ink); margin:0 0 22px; }
+  .final .ps{ font-family:var(--hand); font-size:1.3rem; color:var(--ink-soft); margin-top:26px; }
+
+  /* ---------- confetti ---------- */
+  .confetti{ position:fixed; inset:0; pointer-events:none; z-index:99; overflow:hidden; }
+  .conf{ position:absolute; top:-6vh; font-size:20px; animation: fall linear forwards; }
+  @keyframes fall{
+    0%{ transform: translateY(0) rotate(0deg); opacity:0; }
+    8%{ opacity:1; }
+    100%{ transform: translateY(115vh) rotate(var(--rot)); opacity:0; }
+  }
+
+  ::selection{ background:var(--blush); color:var(--deep); }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.15s !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="floaters" id="floaters"></div>
+
+<!-- ============ ENVELOPE ============ -->
+<section id="envelope-stage">
+  <button class="envelope" id="envelope" aria-label="Open the letter">
+    <span class="env-body"></span>
+    <span class="env-flap"></span>
+    <span class="env-seal">♡</span>
+    <span class="env-to">for bubu</span>
+  </button>
+  <div class="tap-hint">tap to open 💌</div>
+</section>
+
+<!-- ============ PAGE ============ -->
+<main id="page">
+  <div class="paper">
+    <p class="eyebrow">A letter, eventually</p>
+    <h1>I'm sorry,<br>bubu.</h1>
+    <p class="sub">Yes, I built a whole website. I know. I'm bad at small gestures.</p>
+
+    <div class="letter">
+      <p class="reveal-line">Bubu. You're upset, and I know it's because of me. I hate that.</p>
+      <!-- EDIT: replace the next line with the specific thing you didn't tell her. Name it plainly. -->
+      <p class="reveal-line">I should've just told you. It was about us. It was yours to know, and I just didn't bring it up. No dramatic reason — I was being silly about it and kept putting it off. Dumb. That's all it was.</p>
+      <p class="reveal-line">I'm not going to defend myself here. I should have just said it, and I didn't.</p>
+      <p class="reveal-line">And you weren't too much. You never are. I was careless with you, and that's not something you should have to just absorb.</p>
+      <p class="reveal-line">I can't take it back, so I'm doing this instead. Badly. But with feeling.</p>
+      <p class="reveal-line">I miss you. The day has a hole in it. Every time I think of something funny, it dies halfway — because you're the one I want to tell.</p>
+      <p class="sign">— Ankit</p>
+    </div>
+
+    <!-- ============ ASK ============ -->
+    <div class="ask">
+      <h2>Are you still upset with me?</h2>
+      <p class="q-sub" id="q-sub">be honest…</p>
+      <div class="btn-row" id="btn-row">
+        <button class="btn btn-yes" id="btn-yes">Yes 😤</button>
+        <button class="btn btn-no" id="btn-no">No 🙂</button>
+      </div>
+    </div>
+
+    <!-- ============ NEPAL ============ -->
+    <section class="nepal">
+      <span class="trip-tag">tomorrow</span>
+      <h2>Don't cancel Nepal.</h2>
+      <p>I know that's what you're thinking right now. I'm not going to tell you how to feel. But please don't cancel because of me.</p>
+      <p>A trip isn't something you have to earn by being happy with me first. Be quiet on the drive. Be mad at me at 11pm. It's still a good trip. I'd rather sit next to you not talking, mountains out the window, than sit at home knowing we're both sitting at home.</p>
+
+      <div class="ticket">
+        <div class="legs">
+          <div class="leg"><span class="k">from</span><span class="v">here, with me</span></div>
+          <div class="leg"><span class="k">to</span><span class="v">Nepal 🏔️</span></div>
+          <div class="leg"><span class="k">seat</span><span class="v">next to you</span></div>
+        </div>
+        <div class="date">
+          <div class="d1">boarding</div>
+          <div class="d2" id="trip-date">tomorrow</div>
+        </div>
+      </div>
+
+      <div class="nepal-cta">
+        <div class="btn-row">
+          <button class="btn btn-go" id="btn-go">Okay, let's go 🏔️</button>
+          <button class="btn btn-cancel" id="btn-cancel">I still want to cancel</button>
+        </div>
+
+        <div class="nepal-reply" id="nepal-go">
+          <h4>Then I'm bringing my best behaviour.</h4>
+          <p>My rules for the trip, starting the minute we leave:</p>
+          <ul>
+            <li>You pick every restaurant. Every single one.</li>
+            <li>If you bring this up, I answer straight — no defending myself.</li>
+            <li>If you don't bring it up, I don't either. No walking on eggshells.</li>
+            <li>I take a hundred photos of you, and you never have to ask.</li>
+            <li>Bags, tickets, coffee, the awkward seat — all mine.</li>
+          </ul>
+          <p>You don't have to be ready to forgive me to get on the plane. You just have to come.</p>
+        </div>
+
+        <div class="nepal-reply" id="nepal-cancel">
+          <h4>Okay. But say it to me first.</h4>
+          <p>Not over text, not through this page. Look me in the eye tonight and tell me you want to cancel, and I'll hear you out properly.</p>
+          <p>Trip or no trip, I'm not letting the last thing between us for a while be a website and two silent phones.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REASONS ============ -->
+    <div class="reasons">
+      <h3>Reasons I'm sorry</h3>
+      <p class="hint">tap a card (they're not all the same shape)</p>
+      <div class="cards" id="cards"></div>
+    </div>
+
+    <!-- ============ FINAL ============ -->
+    <div class="final" id="final">
+      <h2>thank you, bubu. 🫂</h2>
+      <p>I know "sorry" alone doesn't fix anything. So this is me promising to actually be better at the thing you needed, not just say the word.</p>
+      <p>You're still my favourite person. That hasn't changed even a little.</p>
+      <p class="ps">P.S. — if you're still a bit mad, that's okay too. I'll wait it out. And I'll see you tomorrow. 💗</p>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- floating hearts ---------- */
+  var floaters = document.getElementById('floaters');
+  var glyphs = ['💗','🌸','💖','✨','🤍','🥺'];
+  function spawnFloater(){
+    var el = document.createElement('span');
+    el.className = 'floater';
+    el.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+    el.style.left = (Math.random()*96) + 'vw';
+    el.style.fontSize = (14 + Math.random()*18) + 'px';
+    el.style.setProperty('--spin', (Math.random()*80-40) + 'deg');
+    var dur = 12 + Math.random()*10;
+    el.style.animationDuration = dur + 's';
+    floaters.appendChild(el);
+    setTimeout(function(){ el.remove(); }, dur*1000+300);
+  }
+  for (var i=0;i<9;i++){ setTimeout(spawnFloater, i*500); }
+  setInterval(spawnFloater, 1700);
+
+  /* ---------- open envelope ---------- */
+  var envelopeStage = document.getElementById('envelope-stage');
+  var page = document.getElementById('page');
+  var opened = false;
+
+  function openLetter(){
+    if (opened) return;
+    opened = true;
+    envelopeStage.classList.add('gone');
+    setTimeout(function(){
+      envelopeStage.style.display = 'none';
+      page.classList.add('show');
+      document.body.style.overflowY = 'auto';
+      window.scrollTo(0,0);
+      revealLines();
+      confetti(26);
+    }, 720);
+  }
+  document.getElementById('envelope').addEventListener('click', openLetter);
+  window.addEventListener('keydown', function(e){
+    if ((e.key === 'Enter' || e.key === ' ') && !opened){ e.preventDefault(); openLetter(); }
+  });
+
+  /* ---------- staggered letter lines ---------- */
+  var lines = Array.prototype.slice.call(document.querySelectorAll('.reveal-line'));
+  function revealLines(){
+    if (!('IntersectionObserver' in window)){
+      lines.forEach(function(l){ l.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){
+          var el = en.target;
+          var idx = lines.indexOf(el);
+          setTimeout(function(){ el.classList.add('in'); }, idx*220);
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: .25 });
+    lines.forEach(function(l){ io.observe(l); });
+  }
+
+  /* ---------- the yes / no game ---------- */
+  var btnYes = document.getElementById('btn-yes');
+  var btnNo = document.getElementById('btn-no');
+  var qSub = document.getElementById('q-sub');
+  var yesCount = 0;
+  var yesLines = [
+    'Yes 😤',
+    'Yes, still 😒',
+    'Yes, a lot 😤',
+    '…okay, a little less 🥺',
+    'Fine. Come here 🫂'
+  ];
+  var yesSubs = [
+    'be honest…',
+    'still? …fair.',
+    'okay that one stings 😔',
+    'I\'ll take "a little less"',
+    'let me earn it'
+  ];
+  var noDodges = 0;
+
+  function dodgeNo(){
+    if (noDodges > 6) return;
+    noDodges++;
+    var maxX = Math.min(120, 34 + noDodges*14);
+    var x = (Math.random()*2-1) * maxX;
+    var y = (Math.random()*2-1) * 46;
+    var rot = (Math.random()*2-1) * 10;
+    btnNo.style.transform = 'translate(' + x + 'px,' + y + 'px) rotate(' + rot + 'deg)';
+  }
+  btnNo.addEventListener('pointerenter', function(e){
+    if (e.pointerType === 'mouse') dodgeNo();
+  });
+  btnNo.addEventListener('click', function(e){
+    e.preventDefault();
+    dodgeNo();
+  });
+
+  btnYes.addEventListener('click', function(){
+    yesCount = Math.min(yesCount + 1, yesLines.length - 1);
+    btnYes.textContent = yesLines[yesCount];
+    btnYes.style.transform = 'scale(' + Math.max(.68, 1 - yesCount*0.09) + ')';
+    btnNo.style.transform = 'scale(' + Math.min(1.7, 1 + yesCount*0.17) + ')';
+    qSub.textContent = yesSubs[yesCount];
+
+    if (yesCount >= yesLines.length - 1){
+      confetti(60);
+      var final = document.getElementById('final');
+      final.classList.add('show');
+      setTimeout(function(){
+        final.scrollIntoView({ behavior:'smooth', block:'center' });
+      }, 240);
+    }
+  });
+
+  /* ---------- nepal ticket date ---------- */
+  var TRIP_DATE = new Date('2026-12-23T00:00:00+05:30');
+  var tripDateEl = document.getElementById('trip-date');
+  (function(){
+    if (!tripDateEl) return;
+    var now = new Date();
+    var a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var b = new Date(TRIP_DATE.getFullYear(), TRIP_DATE.getMonth(), TRIP_DATE.getDate());
+    var days = Math.round((b - a) / 86400000);
+    if (days === 0) tripDateEl.textContent = 'today';
+    else if (days === 1) tripDateEl.textContent = 'tomorrow';
+    else if (days > 1) tripDateEl.textContent = 'in ' + days + ' days';
+    else tripDateEl.textContent = 'soon';
+  })();
+
+  /* ---------- nepal buttons ---------- */
+  var btnGo = document.getElementById('btn-go');
+  var btnCancel = document.getElementById('btn-cancel');
+  var nGo = document.getElementById('nepal-go');
+  var nCancel = document.getElementById('nepal-cancel');
+
+  btnGo.addEventListener('click', function(){
+    nGo.classList.add('show');
+    nCancel.classList.remove('show');
+    confetti(45);
+    setTimeout(function(){ nGo.scrollIntoView({ behavior:'smooth', block:'center' }); }, 180);
+  });
+  btnCancel.addEventListener('click', function(){
+    nCancel.classList.add('show');
+    nGo.classList.remove('show');
+    setTimeout(function(){ nCancel.scrollIntoView({ behavior:'smooth', block:'center' }); }, 180);
+  });
+
+  /* ---------- reason cards ---------- */
+  var cardData = [
+    { t:'I was wrong.',
+      b:'About the thing, and about how it landed. I\'m not going to pretend I wasn\'t.' },
+    { t:'I kept something from you.',
+      b:'No big secret, no big reason. I was being silly about it and kept putting it off. That\'s all.' },
+    { t:'You were not too much.',
+      b:'Your reaction wasn\'t an overreaction. I just didn\'t want to hear it at the time.' },
+    { t:'I miss you already.',
+      b:'Which is a very unfair way to run an argument. But it\'s true.' },
+    { t:'You matter more than being right.',
+      b:'I\'d rather lose the point than lose the day with you.' }
+  ];
+  var cardsWrap = document.getElementById('cards');
+  cardData.forEach(function(d, idx){
+    var btn = document.createElement('button');
+    btn.className = 'card';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Reveal reason ' + (idx+1));
+    btn.innerHTML =
+      '<span class="card-inner">' +
+        '<span class="face face-front">' +
+          '<span class="num">0' + (idx+1) + '</span>' +
+          '<span class="title">' + d.t + '</span>' +
+          '<span class="tap">tap</span>' +
+        '</span>' +
+        '<span class="face face-back">' + d.b + '</span>' +
+      '</span>';
+    btn.addEventListener('click', function(){ btn.classList.toggle('flipped'); });
+    cardsWrap.appendChild(btn);
+  });
+
+  /* ---------- confetti ---------- */
+  function confetti(n){
+    var wrap = document.createElement('div');
+    wrap.className = 'confetti';
+    var g = ['💗','💖','🌸','✨','🤍','💞'];
+    for (var i=0;i<n;i++){
+      var c = document.createElement('span');
+      c.className = 'conf';
+      c.textContent = g[Math.floor(Math.random()*g.length)];
+      c.style.left = (Math.random()*100) + 'vw';
+      c.style.fontSize = (14 + Math.random()*20) + 'px';
+      c.style.animationDuration = (2.4 + Math.random()*2.2) + 's';
+      c.style.animationDelay = (Math.random()*0.5) + 's';
+      c.style.setProperty('--rot', (Math.random()*720-360) + 'deg');
+      wrap.appendChild(c);
+    }
+    document.body.appendChild(wrap);
+    setTimeout(function(){ wrap.remove(); }, 5200);
+  }
+
+  document.body.style.overflowY = 'hidden';
+})();
+</script>
+</body>
+</html>
